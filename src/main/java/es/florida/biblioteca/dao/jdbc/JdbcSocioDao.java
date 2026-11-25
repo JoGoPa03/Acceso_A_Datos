@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 @Repository
@@ -40,6 +41,18 @@ public class JdbcSocioDao implements SocioDao {
                 "FROM socio s LEFT JOIN prestamo p ON p.socio_id = s.id " +
                 "WHERE s.id = :id GROUP BY s.id")
                 .param("id", id)
+                .query(this::mapear)
+                .optional();
+    }
+
+    @Override
+    public Optional<Socio> buscarPorEmail(String email) {
+        return jdbc.sql(
+                "SELECT s.id, s.nombre, s.email, s.fecha_alta, " +
+                "COALESCE(SUM(CASE WHEN p.fecha_devolucion IS NULL THEN 1 ELSE 0 END), 0) AS prestamos_abiertos " +
+                "FROM socio s LEFT JOIN prestamo p ON p.socio_id = s.id " +
+                "WHERE LOWER(s.email) = :email GROUP BY s.id")
+                .param("email", email.strip().toLowerCase(Locale.ROOT))
                 .query(this::mapear)
                 .optional();
     }

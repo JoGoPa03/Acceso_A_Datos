@@ -7,6 +7,7 @@ import java.util.Optional;
 public interface SocioDao {
     List<Socio> listarTodos();
     Optional<Socio> buscarPorId(int id);
+    Optional<Socio> buscarPorEmail(String email);
     Socio guardar(Socio socio);
     void actualizar(int id, Socio socio);
     boolean eliminar(int id);
