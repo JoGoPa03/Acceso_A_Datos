@@ -4,6 +4,7 @@ import es.florida.biblioteca.dao.SocioDao;
 import es.florida.biblioteca.excepcion.ConflictoException;
 import es.florida.biblioteca.excepcion.RecursoNoEncontradoException;
 import es.florida.biblioteca.modelo.Socio;
+import es.florida.biblioteca.seguridad.UsuarioActual;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 
@@ -22,7 +23,8 @@ public class SocioServicio {
         return socioDao.listarTodos();
     }
 
-    public Socio buscarPorId(int id) {
+    public Socio buscarPorId(int id, UsuarioActual actual) {
+        actual.exigirAccesoASocio(id);
         return socioDao.buscarPorId(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("No existe el socio " + id));
     }

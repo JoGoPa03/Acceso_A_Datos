@@ -4,8 +4,11 @@ import es.florida.biblioteca.modelo.Prestamo;
 import es.florida.biblioteca.modelo.Socio;
 import es.florida.biblioteca.servicio.PrestamoServicio;
 import es.florida.biblioteca.servicio.SocioServicio;
+import es.florida.biblioteca.seguridad.UsuarioActual;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -30,14 +33,15 @@ public class SocioControlador {
     }
 
     @GetMapping("/{id}")
-    public Socio obtener(@PathVariable int id) {
-        return socioServicio.buscarPorId(id);
+    public Socio obtener(@PathVariable int id, @AuthenticationPrincipal Jwt jwt) {
+        return socioServicio.buscarPorId(id, UsuarioActual.desde(jwt));
     }
 
     @GetMapping("/{id}/prestamos")
-    public List<Prestamo> prestamosDelSocio(@PathVariable int id) {
-        socioServicio.buscarPorId(id);
-        return prestamoServicio.buscarPorSocioId(id);
+    public List<Prestamo> prestamosDelSocio(@PathVariable int id, @AuthenticationPrincipal Jwt jwt) {
+        UsuarioActual actual = UsuarioActual.desde(jwt);
+        socioServicio.buscarPorId(id, actual);
+        return prestamoServicio.buscarPorSocioId(id, actual);
     }
 
     @PostMapping

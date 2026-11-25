@@ -5,6 +5,7 @@ import es.florida.biblioteca.excepcion.ConflictoException;
 import es.florida.biblioteca.excepcion.PeticionIncorrectaException;
 import es.florida.biblioteca.excepcion.RecursoNoEncontradoException;
 import es.florida.biblioteca.modelo.Prestamo;
+import es.florida.biblioteca.seguridad.UsuarioActual;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -40,17 +41,21 @@ public class PrestamoServicio {
         return prestamoDao.listar(estado);
     }
 
-    public Prestamo buscarPorId(int id) {
-        return prestamoDao.buscarPorId(id)
+    public Prestamo buscarPorId(int id, UsuarioActual actual) {
+        Prestamo prestamo = prestamoDao.buscarPorId(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("No existe el préstamo " + id));
+        actual.exigirAccesoASocio(prestamo.getSocioId());
+        return prestamo;
     }
 
-    public List<Prestamo> buscarPorSocioId(int socioId) {
+    public List<Prestamo> buscarPorSocioId(int socioId, UsuarioActual actual) {
+        actual.exigirAccesoASocio(socioId);
         return prestamoDao.buscarPorSocioId(socioId);
     }
 
     @Transactional
-    public Prestamo crear(Prestamo prestamo) {
+    public Prestamo crear(Prestamo prestamo, UsuarioActual actual) {
+        actual.exigirAccesoASocio(prestamo.getSocioId());
         int libroId = prestamo.getLibroId();
         int socioId = prestamo.getSocioId();
 
